@@ -82,12 +82,13 @@ const OnboardingContainer = ({ onComplete }) => {
           description={slides[currentSlide].description}
           image={slides[currentSlide].image}
         />
-        <OnboardingFooter 
-          onNext={handleNext}
-          onSkip={handleSkip}
-          isLastSlide={currentSlide === slides.length - 1}
-        />
       </Animated.View>
+      
+      <OnboardingFooter 
+        onNext={handleNext}
+        onSkip={handleSkip}
+        isLastSlide={currentSlide === slides.length - 1}
+      />
     </View>
   );
 };

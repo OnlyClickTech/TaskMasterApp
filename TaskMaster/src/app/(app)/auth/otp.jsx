@@ -29,7 +29,7 @@ export default function OTP() {
 
   const handleSubmit = () => {
     if (otp.length === 4) {
-      router.replace('/auth/signup-success');
+      router.replace('/auth/profile-setup');
     }
   };
 

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 const SuccessMessage = () => {
   return (
     <View style={styles.messageContainer}>
-      <Text style={styles.successMessage}>Signed up successfully.</Text>
+      <Text style={styles.successMessage}>Welcome to TaskMaster!</Text>
     </View>
   );
 };
