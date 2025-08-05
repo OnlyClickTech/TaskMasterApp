@@ -1,71 +1,242 @@
-import { useState, useContext, createContext, useEffect, useMemo } from "react";
-import { getUserDetails, setUserDetails } from "../utils/storage";
+import React, { useState, useContext, createContext, useEffect, useMemo } from "react";
+import { getUserDetails, setUserDetails, removeUserDetails } from "../utils/storage";
+import authService from "../services/authService";
+import userService from "../services/userService";
 
-// import axios from "axios";
 const AuthContext = createContext();
 
-//TODO
-// if (accessToken.expiryDate > new Date()) {
-//   // const {accessToken,refreshToken}=await axios.post("link to refresh accessToken",)
-//   setUser((prev) => {
-//     return { ...prev, accessToken, refreshToken };
-//   });
-// }
-
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState({
-    name: "Vivek",
-    address: "Vijayawada,Andhra Pradesh",
-    phone: "1234567890",
-    email: "vivek",
-    _id: "123abc",
-    taskMasterId: "123abc",
-    service: "Electrician",
-    profileImage: "https://picsum.photos/200/300",
-    reviews: 300,
-    ratings: 4.2,
-    authToken: {
-      token: "1234",
-      expiryDate: "",
-    },
-    refreshToken: {
-      token: "1234",
-      expiryDate: "",
-    },
-  });
+  const [user, setUser] = useState(null);
   const [authToken, setAuthToken] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
-  /*
-  const fetchDetails = async () => {
-  const userDetails = await getUserDetails();
-  if (userDetails) {
-    setUser(JSON.parse(userDetails));
-    setIsLoggedIn(true);
-    setAuthToken(JSON.parse(userDetails).accessToken);
-  }
-  
-   useEffect(() => {
-    fetchDetails();
-  }, []);
-  useEffect(() => {
-    async function init() {
-      setUserDetails(user);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Initialize authentication state
+  const initializeAuth = async () => {
+    try {
+      setIsLoading(true);
+      const isAuthenticated = await authService.isAuthenticated();
+      
+      if (isAuthenticated) {
+        const userResponse = await authService.getCurrentUser();
+        if (userResponse.success) {
+          setUser(userResponse.data.user);
+          setIsLoggedIn(true);
+          await setUserDetails(userResponse.data.user);
+        }
+      }
+    } catch (error) {
+      console.error('Auth initialization error:', error);
+      await logout(); // Clear any invalid tokens
+    } finally {
+      setIsLoading(false);
     }
-    init();
-  }, [user]);
-  */
-  const value = useMemo(() => {
-    return {
-      user,
-      setUser,
-      isLoggedIn,
-      setIsLoggedIn,
-      authToken,
-      setAuthToken,
-    };
-  }, [user, setUser, isLoggedIn, setIsLoggedIn, authToken, setAuthToken]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  };
+
+  // Login with phone and password
+  const login = async (phoneNumber, password) => {
+    try {
+      setError("");
+      setIsLoading(true);
+      
+      const response = await authService.login(phoneNumber, password);
+      
+      if (response.success) {
+        setUser(response.data.user);
+        setIsLoggedIn(true);
+        setAuthToken(response.token);
+        await setUserDetails(response.data.user);
+        return { success: true, user: response.data.user };
+      }
+      
+      throw new Error(response.message || 'Login failed');
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Login with OTP
+  const loginWithOTP = async (phoneNumber, otp) => {
+    try {
+      setError("");
+      setIsLoading(true);
+      
+      const response = await authService.verifyOTP(phoneNumber, otp, 'login');
+      
+      if (response.success) {
+        setUser(response.data.user);
+        setIsLoggedIn(true);
+        setAuthToken(response.token);
+        await setUserDetails(response.data.user);
+        return { success: true, user: response.data.user };
+      }
+      
+      throw new Error(response.message || 'OTP verification failed');
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Request OTP for login
+  const requestOTP = async (phoneNumber) => {
+    try {
+      setError("");
+      const response = await authService.requestOTPLogin(phoneNumber);
+      return { success: response.success, message: response.message };
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    }
+  };
+
+  // Register new user
+  const register = async (userData) => {
+    try {
+      setError("");
+      setIsLoading(true);
+      
+      const response = await authService.register(userData);
+      
+      if (response.success) {
+        // Don't auto-login after registration, require OTP verification
+        return { 
+          success: true, 
+          message: response.message,
+          requiresVerification: response.data?.requiresVerification 
+        };
+      }
+      
+      throw new Error(response.message || 'Registration failed');
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Verify OTP for registration
+  const verifyRegistrationOTP = async (phoneNumber, otp) => {
+    try {
+      setError("");
+      setIsLoading(true);
+      
+      const response = await authService.verifyOTP(phoneNumber, otp, 'registration');
+      
+      if (response.success) {
+        setUser(response.data.user);
+        setIsLoggedIn(true);
+        setAuthToken(response.token);
+        await setUserDetails(response.data.user);
+        return { success: true, user: response.data.user };
+      }
+      
+      throw new Error(response.message || 'OTP verification failed');
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Update user profile
+  const updateProfile = async (profileData) => {
+    try {
+      setError("");
+      const response = await userService.updateProfile(profileData);
+      
+      if (response.success) {
+        setUser(response.data.user);
+        await setUserDetails(response.data.user);
+        return { success: true, user: response.data.user };
+      }
+      
+      throw new Error(response.message || 'Profile update failed');
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    }
+  };
+
+  // Logout
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setUser(null);
+      setIsLoggedIn(false);
+      setAuthToken("");
+      await removeUserDetails();
+    }
+  };
+
+  // Forgot password
+  const forgotPassword = async (phoneNumber) => {
+    try {
+      setError("");
+      const response = await authService.forgotPassword(phoneNumber);
+      return { success: response.success, message: response.message };
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    }
+  };
+
+  // Reset password
+  const resetPassword = async (phoneNumber, otp, newPassword) => {
+    try {
+      setError("");
+      const response = await authService.resetPassword(phoneNumber, otp, newPassword);
+      return { success: response.success, message: response.message };
+    } catch (error) {
+      setError(error.message);
+      return { success: false, error: error.message };
+    }
+  };
+
+  useEffect(() => {
+    initializeAuth();
+  }, []);
+
+  const value = useMemo(() => ({
+    user,
+    authToken,
+    isLoggedIn,
+    isLoading,
+    error,
+    login,
+    loginWithOTP,
+    requestOTP,
+    register,
+    verifyRegistrationOTP,
+    updateProfile,
+    logout,
+    forgotPassword,
+    resetPassword,
+    setError,
+  }), [user, authToken, isLoggedIn, isLoading, error]);
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
+
 export const useAuth = () => {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 };

@@ -1,17 +1,21 @@
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 
-const OTPButton = ({ otpLength, onSubmit }) => {
+const OTPButton = ({ otpLength, onSubmit, isLoading }) => {
   return (
     <TouchableOpacity
       style={[
         styles.proceedButton,
-        otpLength < 4 && styles.disabledButton,
+        (otpLength < 4 || isLoading) && styles.disabledButton,
       ]}
       onPress={onSubmit}
-      disabled={otpLength < 4}
+      disabled={otpLength < 4 || isLoading}
       activeOpacity={0.8}
     >
-      <Text style={styles.proceedButtonText}>PROCEED</Text>
+      {isLoading ? (
+        <ActivityIndicator color="#ffffff" size="small" />
+      ) : (
+        <Text style={styles.proceedButtonText}>PROCEED</Text>
+      )}
     </TouchableOpacity>
   );
 };

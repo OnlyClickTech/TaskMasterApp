@@ -13,27 +13,33 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import Badge from "../common/Badge";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import Feather from "@expo/vector-icons/Feather";
-import useCurrentUserDetails from "../../hooks/useCurrentUserDetails";
 import Entypo from "@expo/vector-icons/Entypo";
 import headerStyle from "../../styles/Home/headerStyle";
 import { useRouter } from "expo-router";
 
-function Header() {
+function Header({ user }) {
   const [hasNotification, setHasNotification] = useState(false);
   const { screenHeight, screenWidth } = useDimension();
   const [address, setAddress] = useState("");
   const [search, setSearch] = useState("");
-  const { userAddress } = useCurrentUserDetails();
   const router = useRouter();
   const styles = headerStyle();
+  
   const searchService = async () => {
     console.log("user searched");
   };
+  
   useEffect(() => {
-    setAddress(userAddress);
-  }, []);
+    if (user?.address) {
+      setAddress(user.address.city || user.address.locality || "Select Location");
+    } else {
+      setAddress("Select Location");
+    }
+  }, [user]);
+  
   const changeAddress = () => {
-    console.log("pressed");
+    console.log("Change address pressed");
+    // TODO: Navigate to address selection screen
   };
   return (
     <LinearGradient colors={["#4cb6c9", "#3898b3"]} style={styles.header}>

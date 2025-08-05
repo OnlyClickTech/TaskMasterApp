@@ -53,7 +53,7 @@ const OnboardingSlide = ({ title, description, image }) => {
       </Animated.View>
 
       <LinearGradient
-        colors={['#3898B3', '#FFFFFF']}
+        colors={['#D6F4F9', '#FFFFFF']}
         start={{ x: 1, y: 0 }}
         end={{ x: 1, y: 0.95 }}
         style={styles.modal}

@@ -1,10 +1,12 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View, ActivityIndicator } from "react-native";
 import React from "react";
-import useCurrentUserDetails from "../../hooks/useCurrentUserDetails";
 import useDimension from "../../hooks/useDimensions";
+import { useAuth } from "../../context/AuthProvider";
 
-export default function Info() {
+export default function Info({ userStats, isLoading }) {
   const { screenHeight, screenWidth } = useDimension();
+  const { user } = useAuth();
+  
   const styles = StyleSheet.create({
     container: {
       height: screenHeight * 0.25,
@@ -29,39 +31,70 @@ export default function Info() {
       width: "70%",
       justifyContent: "space-around",
     },
+    loadingContainer: {
+      height: "50%",
+      justifyContent: "center",
+      alignItems: "center",
+    }
   });
-  const { name, service, userId, profileImage, reviews, ratings } =
-    useCurrentUserDetails();
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 17) return "Good Afternoon";
+    return "Good Evening";
+  };
+
+  const displayName = user?.name || user?.fullName || "Taskmaster";
+  const profileImageUri = user?.profileImage || user?.avatar || "https://via.placeholder.com/70";
+  const primaryService = user?.services?.[0] || "General Services";
+  const userIdDisplay = user?.taskmasterId || user?._id?.slice(-6) || "TM001";
+  const rating = userStats?.averageRating || user?.rating || 0;
+  const reviewCount = userStats?.totalReviews || user?.totalReviews || 0;
+
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ fontSize: 25, fontWeight: "500" }}>{getGreeting()}, Taskmaster</Text>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#3898b3" />
+          <Text style={{ marginTop: 10, color: "#666" }}>Loading profile...</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <Text style={{ fontSize: 25, fontWeight: 500 }}>Hello, Taskmaster</Text>
+      <Text style={{ fontSize: 25, fontWeight: "500" }}>{getGreeting()}, {displayName}</Text>
       <View style={styles.infoContainer}>
         <View style={styles.profileImage}>
           <Image
-            source={{ uri: profileImage }}
+            source={{ uri: profileImageUri }}
             style={{ height: 70, width: 70, borderRadius: 35 }}
+            onError={() => console.log('Failed to load profile image')}
           />
         </View>
         <View style={styles.info}>
           <View style={{ flexDirection: "row" }}>
             <Text>Task Master Name: </Text>
-            <Text style={{ fontWeight: "bold", left: 10 }}>{name}</Text>
+            <Text style={{ fontWeight: "bold", left: 10 }}>{displayName}</Text>
           </View>
           <View style={{ flexDirection: "row" }}>
             <Text>Task Master ID: </Text>
-            <Text style={{ fontWeight: "bold", left: 10 }}>{userId}</Text>
+            <Text style={{ fontWeight: "bold", left: 10 }}>{userIdDisplay}</Text>
           </View>
           <View style={{ flexDirection: "row" }}>
             <Text>Primary Service: </Text>
             <Text style={{ fontWeight: "bold", left: 10, color: "#3898b3" }}>
-              {service}
+              {primaryService}
             </Text>
           </View>
         </View>
       </View>
       <Text style={{ top: 15 }}>
-        {ratings} ⭐️ {"("}
-        {reviews}+ reviews{")"}
+        {rating.toFixed(1)} ⭐️ {"("}
+        {reviewCount}+ reviews{")"}
       </Text>
     </View>
   );

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 
-const SignInForm = ({ phone, error, onPhoneChange, onSignIn }) => {
+const SignInForm = ({ phone, error, onPhoneChange, onSignIn, isLoading }) => {
     return (
         <View style={styles.content}>
             <Text style={styles.title}>Login to your account</Text>
@@ -29,8 +29,16 @@ const SignInForm = ({ phone, error, onPhoneChange, onSignIn }) => {
                 ) : null}
             </View>
 
-            <TouchableOpacity style={styles.signInButton} onPress={onSignIn}>
-                <Text style={styles.signInButtonText}>Sign In</Text>
+            <TouchableOpacity 
+                style={[styles.signInButton, isLoading && styles.signInButtonDisabled]} 
+                onPress={onSignIn}
+                disabled={isLoading}
+            >
+                {isLoading ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                    <Text style={styles.signInButtonText}>Sign In</Text>
+                )}
             </TouchableOpacity>
         </View>
     );
@@ -120,6 +128,9 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: '600',
+    },
+    signInButtonDisabled: {
+        backgroundColor: '#a0c4cf',
     },
 });
 

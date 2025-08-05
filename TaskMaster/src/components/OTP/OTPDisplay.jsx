@@ -5,8 +5,9 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-const OTPDisplay = ({ otp, activeIndex, inputRef, onOtpChange }) => {
+const OTPDisplay = ({ otp, activeIndex, inputRef, onOtpChange, error }) => {
   const focusInput = () => {
     inputRef.current?.focus();
   };
@@ -46,6 +47,13 @@ const OTPDisplay = ({ otp, activeIndex, inputRef, onOtpChange }) => {
           ))}
         </View>
       </TouchableOpacity>
+      
+      {error ? (
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle" size={16} color="#FF6B6B" />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
     </>
   );
 };
@@ -97,6 +105,18 @@ const styles = StyleSheet.create({
   filledOtpText: {
     color: '#1a1a1a',
     fontWeight: '600',
+  },
+  errorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  errorText: {
+    color: '#FF6B6B',
+    fontSize: 14,
+    marginLeft: 6,
+    fontWeight: '500',
   },
 });
 

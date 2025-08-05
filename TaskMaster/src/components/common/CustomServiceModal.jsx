@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import useDimension from "../../hooks/useDimensions";
 import { useModal } from "../../context/ModalProvider";
-import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 const CustomServiceModal = () => {
   const { isCustomModalOpen, setIsCustomModalOpen } = useModal();
@@ -23,30 +22,7 @@ const CustomServiceModal = () => {
     serviceName: "Custom Service",
     customerName: "Customer 1",
     location: "123 Any Street, Anytown, USA 12345 ",
-    hashtags: [
-      "#CustomService",
-      "#Customer1",
-      "#ServiceModal",
-      "#CustomService",
-      "#Customer1",
-      "#ServiceModal",
-    ],
   };
-  const [timer, setTimer] = useState(15);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimer((prev) => prev - 1);
-    }, 1000);
-
-    const clearTimer = setTimeout(() => {
-      clearInterval(timer);
-      //   onClose();
-    }, 15000);
-
-    return () => {
-      clearTimeout(clearTimer);
-    };
-  }, []);
   return (
     <Modal
       visible={isCustomModalOpen}
@@ -174,43 +150,8 @@ const CustomServiceModal = () => {
                   </Text>
                 </View>
               </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Text style={{ fontSize: 15.5 }}>Tags:</Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    flex: 1,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {data.hashtags.map((tag, key) => {
-                    return (
-                      <Text
-                        key={key}
-                        style={{
-                          fontSize: 11.5,
-                          fontWeight: "bold",
-                          color: "#3898b3",
-                        }}
-                      >
-                        {tag}
-                      </Text>
-                    );
-                  })}
-                </View>
-              </View>
             </View>
 
-            <Text style={{ textAlign: "center", color: "#b3b3b3" }}>
-              This will close automatically in {timer} seconds
-            </Text>
             {/* 3rd part */}
             <View
               style={{ justifyContent: "center", alignItems: "center", gap: 5 }}
@@ -225,15 +166,17 @@ const CustomServiceModal = () => {
                 }}
                 style={{
                   width: "90%",
-                  backgroundColor: "#3898b3",
+                  backgroundColor: "white",
                   padding: 10,
                   borderRadius: 30,
+                  borderWidth: 2,
+                  borderColor: "green",
                   justifyContent: "center",
                   alignItems: "center",
                 }}
               >
                 <Text
-                  style={{ color: "white", fontSize: 17, fontWeight: "bold" }}
+                  style={{ color: "green", fontSize: 17, fontWeight: "bold" }}
                 >
                   View
                 </Text>
