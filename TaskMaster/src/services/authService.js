@@ -1,37 +1,16 @@
+import { DEV_CONFIG, simulateDelay } from '../config/development';
 import apiService from './apiService';
 import smsService from './smsService';
-import { DEV_CONFIG, isDevelopment, simulateDelay } from '../config/development';
 
 class AuthService {
   // Register user
   async register(userData) {
-    try {
-      const response = await apiService.post('/auth/register', userData);
-      if (response.success && response.token) {
-        await apiService.setAuthToken(response.token);
-      }
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Registration failed');
-    }
+    return Promise.resolve({ success: true, data: { token: 'dummy-token', user: { id: 2, ...userData } } });
   }
 
   // Login with password
   async login(phoneNumber, password) {
-    try {
-      const response = await apiService.post('/auth/login', {
-        phoneNumber,
-        password,
-      });
-      
-      if (response.success && response.token) {
-        await apiService.setAuthToken(response.token);
-      }
-      
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Login failed');
-    }
+    return Promise.resolve({ success: true, data: { token: 'dummy-token', user: { id: 1, name: 'John Doe', email: phoneNumber } } });
   }
 
   // Request OTP for login
@@ -154,15 +133,7 @@ class AuthService {
 
   // Logout
   async logout() {
-    try {
-      await apiService.post('/auth/logout');
-      await apiService.removeAuthToken();
-      return { success: true };
-    } catch (error) {
-      // Even if API call fails, remove local token
-      await apiService.removeAuthToken();
-      return { success: true };
-    }
+    return Promise.resolve({ success: true });
   }
 
   // Forgot password

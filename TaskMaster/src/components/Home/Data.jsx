@@ -254,7 +254,7 @@ export default function Data({ recentBookings, userStats, isLoading }) {
 
       {/* Recent Bookings Section */}
       {recentBookings && recentBookings.length > 0 && (
-        <View style={{ top: 50 }}>
+        <View style={{ top: 50, marginBottom: 100 }}>
           <Text style={{ fontSize: 18, fontWeight: "600", marginBottom: 15 }}>
             Recent Bookings
           </Text>

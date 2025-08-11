@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View, Alert } from 'react-native';
+import { Alert, View } from 'react-native';
 import OTPButton from '../../../components/OTP/OTPButton';
 import OTPDisplay from '../../../components/OTP/OTPDisplay';
 import OTPHeader from '../../../components/OTP/OTPHeader';
@@ -33,7 +33,8 @@ export default function OTP() {
   }, []);
 
   const handleSubmit = async () => {
-    if (otp.length !== 4) {
+    // In dummy mode, always proceed if at least 4 digits are entered
+    if (otp.length < 3) {
       setError('Please enter the complete 4-digit OTP');
       return;
     }

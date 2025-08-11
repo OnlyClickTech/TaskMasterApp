@@ -1,129 +1,69 @@
-import apiService from './apiService';
-import { DEV_CONFIG, isDevelopment, simulateDelay } from '../config/development';
+
+// All backend calls removed. Using dummy data only.
 
 class UserService {
   // Get user profile
   async getProfile() {
-    try {
-      if (isDevelopment()) {
-        await simulateDelay(800);
-        return {
-          success: true,
-          data: {
-            user: DEV_CONFIG.MOCK_USER
-          }
-        };
+    // Dummy user profile data
+    return Promise.resolve({
+      success: true,
+      data: {
+        user: {
+          id: 1,
+          name: 'John Doe',
+          email: 'john@example.com',
+          phone: '1234567890',
+          avatar: null,
+          stats: { jobs: 5, earnings: 1000 },
+        }
       }
-
-      const response = await apiService.get('/users/profile');
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to get profile');
-    }
+    });
   }
 
   // Update user profile
   async updateProfile(profileData) {
-    try {
-      const response = await apiService.put('/users/profile', profileData);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to update profile');
-    }
+    return Promise.resolve({ success: true, data: { ...profileData, id: 1 } });
   }
 
   // Upload profile image
   async uploadProfileImage(imageUri) {
-    try {
-      const formData = new FormData();
-      formData.append('profileImage', {
-        uri: imageUri,
-        type: 'image/jpeg',
-        name: 'profile.jpg',
-      });
-
-      const response = await apiService.upload('/users/profile/image', formData);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to upload image');
-    }
+    return Promise.resolve({ success: true, imageUrl: 'https://dummyimage.com/100x100/000/fff' });
   }
 
   // Get user bookings
   async getUserBookings(params = {}) {
-    try {
-      if (isDevelopment()) {
-        await simulateDelay(600);
-        return {
-          success: true,
-          data: {
-            bookings: DEV_CONFIG.MOCK_BOOKINGS,
-            totalCount: DEV_CONFIG.MOCK_BOOKINGS.length,
-            currentPage: 1,
-            totalPages: 1
-          }
-        };
+    return Promise.resolve({
+      success: true,
+      data: {
+        bookings: [
+          { id: 1, service: 'Cleaning', date: '2025-08-10', status: 'completed' },
+          { id: 2, service: 'Plumbing', date: '2025-08-09', status: 'pending' },
+        ],
+        totalCount: 2,
+        currentPage: 1,
+        totalPages: 1
       }
-
-      const response = await apiService.get('/users/bookings', params);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to get bookings');
-    }
+    });
   }
 
   // Get user statistics
   async getUserStats() {
-    try {
-      if (isDevelopment()) {
-        await simulateDelay(500);
-        return {
-          success: true,
-          data: DEV_CONFIG.MOCK_STATS
-        };
-      }
-
-      const response = await apiService.get('/users/stats');
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to get statistics');
-    }
+    return Promise.resolve({ success: true, data: { jobs: 5, earnings: 1000 } });
   }
 
   // Add device token for push notifications
   async addDeviceToken(deviceToken) {
-    try {
-      const response = await apiService.post('/users/device-token', {
-        deviceToken,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to add device token');
-    }
+    return Promise.resolve({ success: true });
   }
 
   // Remove device token
   async removeDeviceToken(deviceToken) {
-    try {
-      const response = await apiService.delete('/users/device-token', {
-        deviceToken,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to remove device token');
-    }
+    return Promise.resolve({ success: true });
   }
 
   // Deactivate account
   async deactivateAccount(reason) {
-    try {
-      const response = await apiService.post('/users/deactivate', {
-        reason,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to deactivate account');
-    }
+    return Promise.resolve({ success: true });
   }
 }
 

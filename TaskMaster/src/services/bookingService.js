@@ -1,74 +1,35 @@
-import apiService from './apiService';
+
+// All backend calls removed. Using dummy data only.
 
 class BookingService {
   // Create new booking
   async createBooking(bookingData) {
-    try {
-      const response = await apiService.post('/bookings', bookingData);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to create booking');
-    }
+    return Promise.resolve({ success: true, data: { ...bookingData, id: 1 } });
   }
 
   // Get booking by ID
   async getBookingById(bookingId) {
-    try {
-      const response = await apiService.get(`/bookings/${bookingId}`);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to get booking');
-    }
+    return Promise.resolve({ success: true, data: { id: bookingId, service: 'Cleaning', date: '2025-08-10', status: 'completed' } });
   }
 
   // Update booking
   async updateBooking(bookingId, updateData) {
-    try {
-      const response = await apiService.put(`/bookings/${bookingId}`, updateData);
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to update booking');
-    }
+    return Promise.resolve({ success: true, data: { ...updateData, id: bookingId } });
   }
 
   // Cancel booking
   async cancelBooking(bookingId, reason) {
-    try {
-      const response = await apiService.post(`/bookings/${bookingId}/cancel`, {
-        reason,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to cancel booking');
-    }
+    return Promise.resolve({ success: true });
   }
 
   // Rate booking
   async rateBooking(bookingId, rating, review) {
-    try {
-      const response = await apiService.post(`/bookings/${bookingId}/rate`, {
-        rating,
-        review,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to submit rating');
-    }
+    return Promise.resolve({ success: true });
   }
 
   // Get service pricing
   async getServicePricing(category, subcategory, serviceType, pincode) {
-    try {
-      const response = await apiService.get('/bookings/pricing', {
-        category,
-        subcategory,
-        serviceType,
-        pincode,
-      });
-      return response;
-    } catch (error) {
-      throw new Error(error.message || 'Failed to get pricing');
-    }
+    return Promise.resolve({ success: true, data: { price: 100 } });
   }
 }
 

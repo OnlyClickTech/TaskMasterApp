@@ -1,4 +1,5 @@
-import apiService from './apiService';
+
+// All backend calls removed. Using dummy data only.
 
 class ServiceService {
   // Get services based on category (niche)
@@ -33,30 +34,10 @@ class ServiceService {
       Electrician: [
         {
           id: 1,
-          name: "Switch Installation",
-          description: "Installation of new electrical switches",
-          basePrice: 150,
-          category: "Switches & Sockets",
-          subcategory: "Installation",
-          timeEstimate: "30 minutes",
-          materials: "Switch, wires, screws"
-        },
-        {
-          id: 2,
           name: "Switch Repair",
           description: "Repair of faulty electrical switches",
           basePrice: 100,
           category: "Switches & Sockets",
-          subcategory: "Repair",
-          timeEstimate: "20 minutes",
-          materials: "Replacement parts if needed"
-        },
-        {
-          id: 3,
-          name: "Fan Installation",
-          description: "Complete ceiling fan installation",
-          basePrice: 300,
-          category: "Fan Services",
           subcategory: "Installation",
           timeEstimate: "1 hour",
           materials: "Mounting bracket, screws"
